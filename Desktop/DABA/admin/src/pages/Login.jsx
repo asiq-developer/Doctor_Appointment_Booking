@@ -28,7 +28,7 @@ try{
 
     if (data.success) {
       toast.success('Login successful!')
-      localStorage.setItem('atoken', data.token)
+      localStorage.setItem('aToken', data.token)
       setAToken(data.token);
       
     }else {
