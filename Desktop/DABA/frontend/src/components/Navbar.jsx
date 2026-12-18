@@ -38,63 +38,171 @@ const Navbar = () => {
 }, [lastScrollY]);
   return (
 <div
-  className={`fixed top-0 left-0 w-full bg-white z-50 border-b border-gray-300 transition-transform duration-300 ${
+  className={`fixed top-0 left-0 w-full bg-white z-50 border-b  border-gray-200 shadow-sm transition-transform duration-300 ${
     showNavbar ? 'translate-y-0' : '-translate-y-full'
   }`}
 >
-  <div className="max-w-7xl mx-auto flex items-center justify-between text-sm py-4 px-4">      <img onClick={() => navigate('/')} className='w-44 cursor-pointer ' src={assets.logo} alt='' />
-      <ul className='hidden md:flex items-start gap-5 font-medium '>
-        <NavLink to='/'>
-          <li className='py-1'>Home</li>
-          <hr className='border-none outline-none h-0.5 bg-primary w-3/5 m-auto hidden' />
-        </NavLink>
-        <NavLink to='/doctors'>
-          <li className='py-1'>All Doctors</li>
-          <hr className='border-none outline-none h-0.5 bg-primary w-3/5 m-auto hidden' />
-        </NavLink>
-        <NavLink to='/about'>
-          <li className='py-1'>About</li>
-          <hr className='border-none outline-none h-0.5 bg-primary w-3/5 m-auto hidden' />
-        </NavLink>
-        <NavLink to='/contact'>
-          <li className='py-1'>Contact</li>
-          <hr className='border-none outline-none h-0.5 bg-primary w-3/5 m-auto hidden' />
-        </NavLink>
-      </ul>
-      <div className='flex items-center gap-4 '>
-        {
-          token && userData ? <div className='flex items-center gap-2 cursor-pointer group relative'>
-            <img className='w-8 rounded-full' src={userData.image} alt='' />
-            <img className='w-2.5 ' src={assets.dropdown_icon} alt='' />
-            <div className='absolute top-0 right-0 pt-14 text-base font-medium text-gray-600 z-20 hidden group-hover:block  '>
-              <div className='min-w-48 bg-stone-100 rounded flex flex-col gap-4 p-4'>
-                <p onClick={() => navigate('/my-profile')} className='hover:text-black cursor-pointer'>My Profile</p>
-                <p onClick={() => navigate('/my-appointments')} className='hover:text-black cursor-pointer'>My Appointments</p>
-                <p onClick={logout} className='hover:text-black cursor-pointer'>Logout</p>
-              </div>
+  <div className="max-w-7xl mx-auto flex items-center justify-between h-20 px-4 sm:px-6 lg:px-8">
+
+    {/* Logo */}
+    <img
+      onClick={() => navigate('/')}
+      className="w-40 md:w-48 h-auto object-contain cursor-pointer flex-shrink-0"
+      src={assets.logo}
+      alt="Clinicare Logo"
+    />
+
+    {/* Desktop Navigation */}
+    <ul className="hidden md:flex items-center justify-center gap-6 lg:gap-10 text-sm font-medium text-gray-700">
+
+      {[
+        { name: 'Home', path: '/' },
+        { name: 'All Doctors', path: '/doctors' },
+        { name: 'About', path: '/about' },
+        { name: 'Contact', path: '/contact' }
+      ].map((item) => (
+        <li key={item.path}>
+          <NavLink
+            to={item.path}
+            className={({ isActive }) =>
+              `relative py-2 transition-colors duration-200 ${
+                isActive
+                  ? 'text-primary'
+                  : 'hover:text-primary'
+              }`
+            }
+          >
+            {item.name}
+          </NavLink>
+        </li>
+      ))}
+    </ul>
+
+    {/* Right Section */}
+    <div className="flex items-center  justify-end gap-4">
+
+      {token && userData ? (
+
+        <div className="relative group flex items-center gap-2 cursor-pointer">
+
+          <img
+            className="w-9 h-9 rounded-full object-cover"
+            src={userData.image}
+            alt="Profile"
+          />
+
+          <img
+            className="w-3"
+            src={assets.dropdown_icon}
+            alt=""
+          />
+
+          {/* Profile Dropdown */}
+          <div className="absolute top-full right-0 pt-4 hidden group-hover:block z-30">
+
+            <div className="min-w-48 bg-white shadow-lg border rounded-lg flex flex-col gap-3 p-4 text-sm text-gray-600">
+
+              <p
+                onClick={() => navigate('/my-profile')}
+                className="hover:text-primary cursor-pointer"
+              >
+                My Profile
+              </p>
+
+              <p
+                onClick={() => navigate('/my-appointments')}
+                className="hover:text-primary cursor-pointer"
+              >
+                My Appointments
+              </p>
+
+              <p
+                onClick={logout}
+                className="hover:text-primary cursor-pointer"
+              >
+                Logout
+              </p>
+
             </div>
           </div>
-            : <button onClick={() => navigate('/login')} className='bg-primary text-white px-8 py-3 rounded-full font-light hidden md:block'>Create account</button>
-
-
-        }
-        <img onClick={() => setShowMenu(true)} className='w-6 md:hidden' src={assets.menu_icon} alt='' />
-
-        <div className={`${showMenu ? 'fixed w-full' : 'h-0 w-0'} md:hidden right-0 top-0 bottom-0 z-20 overflow-hidden bg-white transition-all`}>
-          <div className='flex items-center justify-between px-5 py-6'>
-            <img className='w-36' src={assets.logo} alt="" />
-            <img className='w-7' onClick={() => setShowMenu(false)} src={assets.cross_icon} alt="" />
-          </div>
-          <ul className='flex flex-col items-center gap-2 mt-5 px-5 text-lg font-medium '>
-            <NavLink onClick={() => setShowMenu(false)} to='/'><p className='px-4 py-2 rounded inline-block'>Home</p></NavLink>
-            <NavLink onClick={() => setShowMenu(false)} to='/doctors'><p className='px-4 py-2 rounded inline-block'>All Doctors</p></NavLink>
-            <NavLink onClick={() => setShowMenu(false)} to='/about'><p className='px-4 py-2 rounded inline-block'>About</p></NavLink>
-            <NavLink onClick={() => setShowMenu(false)} to='/contact'><p className='px-4 py-2 rounded inline-block'>Contact</p></NavLink>
-          </ul>
         </div>
-      </div>
+
+      ) : (
+
+        <button
+          onClick={() => navigate('/login')}
+          className="hidden md:block bg-primary text-white px-6 py-2.5 rounded-full font-medium whitespace-nowrap hover:opacity-90 transition"
+        >
+          Create Account
+        </button>
+
+      )}
+
+      {/* Mobile Menu Button */}
+      <img
+        onClick={() => setShowMenu(true)}
+        className="w-6 cursor-pointer md:hidden"
+        src={assets.menu_icon}
+        alt="Menu"
+      />
+
     </div>
+  </div>
+
+  {/* Mobile Navigation */}
+  <div
+    className={`fixed top-0 right-0 h-screen bg-white z-50 md:hidden overflow-hidden transition-all duration-300 ${
+      showMenu ? 'w-full' : 'w-0'
+    }`}
+  >
+
+    <div className="flex items-center justify-between px-5 py-6 border-b">
+
+      <img
+        className="w-36 object-contain"
+        src={assets.logo}
+        alt="Clinicare Logo"
+      />
+
+      <img
+        onClick={() => setShowMenu(false)}
+        className="w-7 cursor-pointer"
+        src={assets.cross_icon}
+        alt="Close"
+      />
+
     </div>
+
+    <ul className="flex flex-col items-center gap-5 mt-10 text-lg font-medium text-gray-700">
+
+      {[
+        { name: 'Home', path: '/' },
+        { name: 'All Doctors', path: '/doctors' },
+        { name: 'About', path: '/about' },
+        { name: 'Contact', path: '/contact' }
+      ].map((item) => (
+
+        <NavLink
+          key={item.path}
+          onClick={() => setShowMenu(false)}
+          to={item.path}
+          className={({ isActive }) =>
+            `px-6 py-2 rounded-lg transition ${
+              isActive
+                ? 'bg-primary text-white'
+                : 'hover:bg-gray-100'
+            }`
+          }
+        >
+          {item.name}
+        </NavLink>
+
+      ))}
+      
+
+    </ul>
+  </div>
+</div>
   )
 }
 

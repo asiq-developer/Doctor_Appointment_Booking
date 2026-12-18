@@ -35,7 +35,7 @@ const Footer = () => {
        </div>
        <div>
         <hr />
-        <p className='py-5 text-sm text-center'>Copyright 2026@ Prescipto - All Right reserved</p>
+        <p className='py-5 text-sm text-center'>Copyright 2026@ Clinicare - All Right reserved</p>
 
        </div>
       

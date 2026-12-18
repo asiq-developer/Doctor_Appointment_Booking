@@ -16,7 +16,7 @@ const Contact = () => {
           <p className='font-semibold text-lg text-gray-600'>OUR OFFICE</p>
           <p className='text-gray-500'>Chennai</p>
           <p className='text-gray-500'> TEl : 123-456-789</p>
-          <p className='font-semibold text-lg text-gray-500'> careers at PRESCRIPTO</p>
+          <p className='font-semibold text-lg text-gray-500'> careers at CLINICARE</p>
           <p className='text-gray-500'>Learn more anout nour teams and job openings</p>
           <button className='border border-black px-8 py-4 text-sm hover:bg-black hover:text-white transition-all duration-500'>Explore jobs</button>
         </div>
