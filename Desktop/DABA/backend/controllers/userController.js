@@ -6,6 +6,9 @@ import {v2 as cloudinary} from 'cloudinary'
 import doctorModel from '../models/doctorModel.js'
 import appointmentModel from "../models/appointmentModel.js";
 import razorpay from 'razorpay'
+import transporter from "../config/nodemailer.js";
+import crypto from "crypto";
+
 
 // API to register user
 
@@ -168,7 +171,7 @@ const bookAppointment = async (req,res) =>{
 
     try{
 
-        const {userId , docId, slotDate , slotTime} = req.body
+        const {userId , docId, slotDate , slotTime , patientDetails} = req.body
 
         const docData = await doctorModel.findById(docId).select('-password')
 
@@ -202,7 +205,7 @@ const bookAppointment = async (req,res) =>{
 delete docData.slots_booked      
 
 const appointmentData = {
-    userId, docId , userData,
+    userId, docId , userData, patientDetails,
     docData , amount:docData.fees,
     slotTime,
     slotDate,date:Date.now()
@@ -355,6 +358,142 @@ const verifyRazorpay = async(req,res)=>{
     }
 }
 
+const addRating = async (req, res) => {
+    try {
+
+        const { appointmentId, stars, review } = req.body;
+
+        await appointmentModel.findByIdAndUpdate(
+            appointmentId,
+            {
+                rating: {
+                    stars,
+                    review,
+                    createdAt: new Date()
+                }
+            }
+        );
+
+        res.json({
+            success: true,
+            message: "Rating Added Successfully"
+        });
+
+    } catch (error) {
+
+        console.log(error);
+
+        res.json({
+            success: false,
+            message: error.message
+        });
+
+    }
+}
 
 
-export { registerUser , verifyRazorpay, paymentRazorpay , loginUser , getProfile , updateProfile , listAppointment , bookAppointment , cancelAppointment};
+const forgotPassword = async (req, res) => {
+  try {
+    const { email } = req.body;
+
+    // Check if user exists
+    const user = await userModel.findOne({ email });
+
+    if (!user) {
+      return res.json({
+        success: false,
+        message: "User not found",
+      });
+    }
+
+   const resetToken = crypto.randomBytes(32).toString("hex");
+
+const hashedToken = crypto
+  .createHash("sha256")
+  .update(resetToken)
+  .digest("hex");
+
+user.resetPasswordToken = hashedToken;
+    user.resetPasswordExpire = Date.now() + 15 * 60 * 1000;
+
+    await user.save();
+
+    // Reset link
+    const resetUrl = `${process.env.CLIENT_URL}/reset-password/${resetToken}`;
+
+    // Send email
+    await transporter.sendMail({
+      from: process.env.EMAIL_USER,
+      to: user.email,
+      subject: "Password Reset",
+      html: `
+        <h2>Password Reset</h2>
+        <p>Click the button below to reset your password.</p>
+        <a href="${resetUrl}">Reset Password</a>
+        <p>This link will expire in 15 minutes.</p>
+      `,
+    });
+
+    res.json({
+      success: true,
+      message: "Password reset link sent to your email.",
+    });
+
+  } catch (error) {
+    console.log(error);
+    res.json({
+      success: false,
+      message: error.message,
+    });
+  }
+};
+
+const resetPassword = async (req, res) => {
+  try {
+      const { password } = req.body;
+   const { token } = req.params;
+
+const hashedToken = crypto
+  .createHash("sha256")
+  .update(token)
+  .digest("hex");
+
+const user = await userModel.findOne({
+  resetPasswordToken: hashedToken,
+  resetPasswordExpire: { $gt: Date.now() },
+});
+
+    if (!user) {
+      return res.json({
+        success: false,
+        message: "Invalid or expired reset link",
+      });
+    }
+
+    // Hash new password
+    const salt = await bcrypt.genSalt(10);
+    user.password = await bcrypt.hash(password, salt);
+
+    // Clear token
+    user.resetPasswordToken = "";
+    user.resetPasswordExpire = undefined;
+
+    await user.save();
+
+    res.json({
+      success: true,
+      message: "Password reset successfully",
+    });
+
+  } catch (error) {
+    res.json({
+      success: false,
+      message: error.message,
+    });
+  }
+};
+
+
+export { registerUser , verifyRazorpay, paymentRazorpay , loginUser , getProfile ,
+     updateProfile , listAppointment , bookAppointment , cancelAppointment,
+    addRating, forgotPassword, resetPassword};

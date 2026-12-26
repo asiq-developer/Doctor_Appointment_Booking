@@ -36,6 +36,17 @@ const AppContextProvider = ({ children }) => {
         }
     }
 
+ const slotDateFormat = (slotDate) => {
+    if (!slotDate) return ''
+    const [day, month, year] = slotDate.split('_').map(Number)
+
+    return new Date(year, month - 1, day).toLocaleDateString('en-GB', {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric'
+    })
+}
+
     const loadUserProfileData = async() =>{
 
         try{
@@ -58,7 +69,8 @@ const AppContextProvider = ({ children }) => {
     }
 
             const value = { doctors , currencySymbol , getDoctorsData , 
-                 token , setToken , backendUrl , setUserData ,userData , loadUserProfileData}
+                 token , setToken , backendUrl , setUserData ,userData , loadUserProfileData,
+                slotDateFormat}
 
 
         useEffect(()=>{

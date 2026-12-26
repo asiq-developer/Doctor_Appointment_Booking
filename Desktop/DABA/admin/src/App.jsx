@@ -14,6 +14,8 @@ import { DoctorContext } from './context/DoctorContext';
 import DoctorDashboard from './pages/Doctor/DoctorDashboard';
 import DoctorProfile from './pages/Doctor/DoctorProfile';
 import DoctorAppointments from './pages/Doctor/DoctorAppointments';
+import AdminResetPassword from './pages/Admin/AdminResetPasssword';
+import DoctorResetPassword from './pages/Doctor/DoctorResetPassword';
 
 const App = () => {
   const { aToken } = useContext(AdminContext);
@@ -35,7 +37,8 @@ const App = () => {
                 ? <Navigate to="/admin-dashboard" />
                 : <Navigate to="/doctor-dashboard" />
             }
-          />     
+          />  
+ 
           <Route path='/admin-dashboard' element={<Dashboard />} />
           <Route path='/all-appointments' element={<AllApointments />} />
           <Route path='/add-doctor' element={<AddDoctor />} />
@@ -49,12 +52,27 @@ const App = () => {
 
       </div>
     </div>
-  ) : (
-    <>
-      <Login />
-      <ToastContainer />
-    </>
-  );
+) : (
+  <>
+    <ToastContainer />
+<Routes>
+  <Route path="/" element={<Login />} />
+
+  <Route
+    path="/admin-reset-password/:token"
+    element={<AdminResetPassword />}
+  />
+
+  <Route
+    path="/doctor-reset-password/:token"
+    element={<DoctorResetPassword />}
+  />
+
+  <Route path="*" element={<Navigate to="/" />} />
+</Routes>
+    
+  </>
+);
 };
 
 export default App;

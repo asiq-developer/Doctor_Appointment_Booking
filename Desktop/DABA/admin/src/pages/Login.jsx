@@ -14,6 +14,7 @@ const Login = () => {
   //  const {setAToken , backendUrl}   = useContext(AdminContext) 
     const { setAToken, backendUrl } = useContext(AdminContext)
     const {setDToken} = useContext(DoctorContext)
+    const [forgotPassword, setForgotPassword] = useState(false);
 
 
     const onSubmitHandler = async(event) =>{
@@ -61,9 +62,73 @@ try{
 }
 
     }
+
+    const forgotPasswordHandler = async (e) => {
+  e.preventDefault();
+
+  try {
+    const url =
+      state === "Admin"
+        ? `${backendUrl}/api/admin/forgot-password`
+        : `${backendUrl}/api/doctor/forgot-password`;
+        console.log(state);
+
+    const { data } = await axios.post(url, { email });
+
+    if (data.success) {
+      toast.success(data.message);
+      setForgotPassword(false);
+    } else {
+      toast.error(data.message);
+    }
+  } catch (error) {
+    toast.error(error.response?.data?.message || error.message);
+  }
+};
     
 
+ if (forgotPassword) {
   return (
+    <form
+      onSubmit={forgotPasswordHandler}
+      className="min-h-[80vh] flex items-center"
+    >
+      <div className="flex flex-col gap-4 m-auto p-8 min-w-[340px] sm:min-w-96 border rounded-xl shadow-lg">
+
+        <h2 className="text-2xl font-semibold">
+          {state} Forgot Password
+        </h2>
+
+        <p className="text-sm text-gray-500">
+          Enter your registered email.
+        </p>
+
+        <input
+          type="email"
+          className="border rounded p-2"
+          placeholder="Enter email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          required
+        />
+
+        <button className="bg-primary text-white py-2 rounded">
+          Send Reset Link
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setForgotPassword(false)}
+          className="text-primary underline"
+        >
+          Back to Login
+        </button>
+
+      </div>
+    </form>
+  );
+}
+return(
     <form onSubmit={onSubmitHandler} className='min-h-[80vh] flex items-center'>
         <div className='flex flex-col gap-3 m-auto items-start p-8 min-w-[340px] sm:min-w-96 border rounded-xl text-[#5E5E5E] text-sm shadow-lg'>
             <p className='text-2xl font-semibold m-auto'><span className='text-primary'> {state}</span> Login</p>
@@ -94,7 +159,17 @@ try{
     >
       {showPassword ? "Hide" : "Show"}
     </button>
+    
   </div>
+  <div className="text-right mt-2">
+  <button
+    type="button"
+    onClick={() => setForgotPassword(true)}
+    className="text-primary text-sm hover:underline"
+  >
+    Forgot Password?
+  </button>
+</div>
 </div>
    <button className='bg-primary text-white w-full py-2 rounded-md text-base'>Login</button>
 

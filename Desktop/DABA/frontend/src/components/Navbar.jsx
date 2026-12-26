@@ -175,29 +175,32 @@ const Navbar = () => {
 
     <ul className="flex flex-col items-center gap-5 mt-10 text-lg font-medium text-gray-700">
 
-      {[
-        { name: 'Home', path: '/' },
-        { name: 'All Doctors', path: '/doctors' },
-        { name: 'About', path: '/about' },
-        { name: 'Contact', path: '/contact' }
-      ].map((item) => (
+   {[
+  { name: "Login", path: "/login" },
+  { name: "Home", path: "/" },
+  { name: "All Doctors", path: "/doctors" },
+  { name: "About", path: "/about" },
+  { name: "Contact", path: "/contact" },
+].map((item) => (
+  <NavLink
+    key={item.path}
+    onClick={() => setShowMenu(false)}
+    to={item.path}
+    className={({ isActive }) => {
+      if (!token && item.path === "/login") {
+        return "px-6 py-2 rounded-lg bg-primary text-white";
+      }
 
-        <NavLink
-          key={item.path}
-          onClick={() => setShowMenu(false)}
-          to={item.path}
-          className={({ isActive }) =>
-            `px-6 py-2 rounded-lg transition ${
-              isActive
-                ? 'bg-primary text-white'
-                : 'hover:bg-gray-100'
-            }`
-          }
-        >
-          {item.name}
-        </NavLink>
-
-      ))}
+      return `px-6 py-2 rounded-lg transition ${
+        isActive
+          ? "bg-primary text-white"
+          : "hover:bg-gray-100"
+      }`;
+    }}
+  >
+    {item.name}
+  </NavLink>
+))}
       
 
     </ul>

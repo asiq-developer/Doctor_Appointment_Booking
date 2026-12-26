@@ -1,5 +1,5 @@
 import express from 'express'
-import { addDoctor , loginAdmin , allDoctors , appointmentsAdmin, appointmentCancel , adminDashboard } from '../controllers/adminController.js'
+import { addDoctor , loginAdmin , allDoctors , appointmentsAdmin, appointmentCancel , adminDashboard, resetPassword, forgotPassword } from '../controllers/adminController.js'
 import upload from '../middleware/multer.js'
 import authAdmin from '../middleware/authAdmin.js'
 import { changeAvailability } from '../controllers/doctorController.js'
@@ -13,5 +13,8 @@ adminRouter.post('/change-availability',authAdmin, changeAvailability)
 adminRouter.get('/appointments',authAdmin,appointmentsAdmin)
 adminRouter.get('/cancel-appointment',authAdmin,appointmentCancel)
 adminRouter.get('/dashboard',authAdmin,adminDashboard)
+adminRouter.post("/forgot-password", forgotPassword);
+adminRouter.post("/reset-password/:token", resetPassword);
+
 
 export default adminRouter

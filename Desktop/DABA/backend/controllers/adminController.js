@@ -5,6 +5,9 @@ import doctorModel from '../models/doctorModel.js'
 import jwt from 'jsonwebtoken'
 import appointmentModel from '../models/appointmentModel.js'
 import userModel from '../models/userModel.js'
+import crypto from "crypto";
+import transporter from "../config/nodemailer.js";
+import adminModel from "../models/adminModel.js";
 
 //api for adding doctor
 const addDoctor = async (req,res) => {
@@ -72,26 +75,46 @@ res.json({success:false , message:error.message})
 }
 
 //API for admin login
-const loginAdmin = async(req,res) => {
-    try{
-        const {email , password} = req.body
-        if(email === process.env.ADMIN_EMAIL && password === process.env.ADMIN_PASSWORD){
-         
-            const token = jwt.sign(email+password, process.env.JWT_SECRET) 
-                res.json({success:true , token})
-            
+const loginAdmin = async (req, res) => {
+  try {
+    const { email, password } = req.body;
 
-        } else{
-            res.json({success:false , message:"Invalid crediantials"})
-        }
+    const admin = await adminModel.findOne({ email });
 
-    }catch(error){
-        console.log(error);
-res.json({success:false , message:error.message})
-
+    if (!admin) {
+      return res.json({
+        success: false,
+        message: "Admin not found",
+      });
     }
 
-}
+    const isMatch = await bcrypt.compare(password, admin.password);
+
+    if (!isMatch) {
+      return res.json({
+        success: false,
+        message: "Invalid credentials",
+      });
+    }
+
+    const token = jwt.sign(
+      { id: admin._id },
+      process.env.JWT_SECRET
+    );
+
+    res.json({
+      success: true,
+      token,
+    });
+
+  } catch (error) {
+    console.log(error);
+    res.json({
+      success: false,
+      message: error.message,
+    });
+  }
+};
 
 //API to get all doctors list for admin panel
 
@@ -176,8 +199,103 @@ const adminDashboard = async(req,res) =>{
 
 }
 
+const forgotPassword = async (req, res) => {
+  try {
+    const { email } = req.body;
+
+    const admin = await adminModel.findOne({ email });
+
+    if (!admin) {
+      return res.json({
+        success: false,
+        message: "Admin not found",
+      });
+    }
+const resetToken = crypto.randomBytes(32).toString("hex");
+
+const hashedToken = crypto
+  .createHash("sha256")
+  .update(resetToken)
+  .digest("hex");
+
+admin.resetPasswordToken = hashedToken;
+admin.resetPasswordExpire = Date.now() + 15 * 60 * 1000;
+
+    await admin.save();
+
+    const resetUrl = `${process.env.CLIENT_URL_ADMIN}/admin-reset-password/${resetToken}`;
+
+    await transporter.sendMail({
+      from: process.env.EMAIL_USER,
+      to: admin.email,
+      subject: "Admin Password Reset",
+      html: `
+        <h2>Admin Password Reset</h2>
+        <p>Click the link below to reset your password.</p>
+        <a href="${resetUrl}">${resetUrl}</a>
+      `,
+    });
+
+    res.json({
+      success: true,
+      message: "Reset link sent successfully.",
+    });
+
+  } catch (error) {
+    res.json({
+      success: false,
+      message: error.message,
+    });
+  }
+};
+
+const resetPassword = async (req, res) => {
+  try {
+      const { password } = req.body;
+   const { token } = req.params;
+
+const hashedToken = crypto
+  .createHash("sha256")
+  .update(token)
+  .digest("hex");
+
+const admin = await adminModel.findOne({
+  resetPasswordToken: hashedToken,
+  resetPasswordExpire: { $gt: Date.now() },
+});
+
+    if (!admin) {
+      return res.json({
+        success: false,
+        message: "Invalid or expired link",
+      });
+    }
+
+    const salt = await bcrypt.genSalt(10);
+    admin.password = await bcrypt.hash(password, salt);
+
+    admin.resetPasswordToken = "";
+    admin.resetPasswordExpire = undefined;
+
+    await admin.save();
+
+    res.json({
+      success: true,
+      message: "Password reset successfully.",
+    });
+
+  } catch (error) {
+    res.json({
+      success: false,
+      message: error.message,
+    });
+  }
+};
 
 
 
 
-export {addDoctor , loginAdmin , allDoctors , appointmentsAdmin , appointmentCancel , adminDashboard} 
+
+export {addDoctor , loginAdmin , allDoctors , appointmentsAdmin , appointmentCancel , adminDashboard ,
+    resetPassword , forgotPassword
+} 

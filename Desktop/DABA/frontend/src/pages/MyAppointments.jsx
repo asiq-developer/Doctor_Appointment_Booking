@@ -5,6 +5,9 @@ import { toast } from 'react-toastify'
 import { useEffect } from 'react'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import PatientPrescriptionModal from '../components/PatientPrescriptionModal'
+import { FaStar } from "react-icons/fa";
+import RatingModal from '../components/RatingModal'
 
 const MyAppointments = () => {
 
@@ -16,13 +19,25 @@ const [statusFilter, setStatusFilter] = useState('all')
 const [search, setSearch] = useState('')
 const [fromDate, setFromDate] = useState('')
 const [toDate, setToDate] = useState('')
-const [sortBy, setSortBy] = useState('booked') // booked | newest | oldest
+const [sortBy, setSortBy] = useState('booked')
+const [showPrescription, setShowPrescription] = useState(false);
+const [selectedAppointment, setSelectedAppointment] = useState(null);
+const [showRating, setShowRating] = useState(false);
+
+
+const [stars, setStars] = useState(0);
+const [review, setReview] = useState("");
 
 // slotDate is "d_m_yyyy" -> real Date
 const parseSlotDate = (slotDate) => {
   const [d, m, y] = slotDate.split('_').map(Number)
   return new Date(y, m - 1, d)
 }
+
+const openPrescription = (appointment) => {
+    setSelectedAppointment(appointment);
+    setShowPrescription(true);
+};
 
 const getStatus = (item) => {
   if (item.cancelled) return 'cancelled'
@@ -44,6 +59,11 @@ const counts = useMemo(() => {
   appointments.forEach((a) => { c[getStatus(a)]++ })
   return c
 }, [appointments])
+
+const openRating = (appointment) => {
+    setSelectedAppointment(appointment);
+    setShowRating(true);
+}
 
 const filteredAppointments = useMemo(() => {
   const q = search.trim().toLowerCase()
@@ -310,27 +330,88 @@ return (
             <div className='flex-1 text-sm text-zinc-600'>
               <p className='text-neutral-800 font-semibold '>{item.docData.name}</p>
               <p>{item.docData.speciality}</p>
-              <p className='text-zinc-700 font-medium mt-1'>Address:</p>
-              <p className='text-xs'>{item.docData.address.line1}</p>
-              <p className='text-xs'>{item.docData.address.line2}</p>
-              <p className='text-sm mt-1'><span className='text-sm text-neutral-700 font-medium'>Date & Time:</span> {slotDateFormat(item.slotDate)} | {item.slotTime}</p>
+              <p className="text-zinc-700 font-medium mt-2">Patient Details</p>
+
+<div className="mt-1 space-y-1 text-xs">
+  <p>
+    <span className="font-medium">Name:</span>{" "}
+    {item.patientDetails?.name}
+  </p>
+
+  <p>
+    <span className="font-medium">Age:</span>{" "}
+    {item.patientDetails?.age} Years
+  </p>
+
+  <p>
+    <span className="font-medium">Gender:</span>{" "}
+    {item.patientDetails?.gender}
+  </p>
+
+  <p>
+    <span className="font-medium">Phone:</span>{" "}
+    {item.patientDetails?.phone}
+  </p>
+</div>
+
+<p className="text-sm mt-3">
+  <span className="font-medium text-neutral-700">
+    Date & Time:
+  </span>{" "}
+  {slotDateFormat(item.slotDate)} | {item.slotTime}
+</p>
+         
             </div>
             <div>
 
 
               </div>
-              <div className='flex flex-col gap-2 justify-end'>
-              {!item.cancelled && item.payment && !item.isCompleted &&  <button className='sm:min-w-48 py-2 border rounded text-stone-500 bg-indigo-50'>Paid</button>}
-          {!item.cancelled &&   !item.payment &&  !item.isCompleted &&        
-              <button onClick={()=>appointmentRazorpay(item._id)} className='text-sm text-stone-500 text-center sm:min-w-48 py-2 border hover:bg-primary hover:text-white transition-all duration-300'>Pay Online</button>
+        <div className='flex flex-col gap-2 justify-end'>
+  {!item.cancelled && item.payment && !item.isCompleted && (
+    <button className='sm:min-w-48 py-2 border rounded text-stone-500 bg-indigo-50'>Paid</button>
+  )}
 
-}
-              {!item.cancelled &&  !item.isCompleted &&
-               <button onClick={()=>cancelAppointment(item._id)} className='text-sm text-stone-500 text-center sm:min-w-48 py-2 border hover:bg-red-600 hover:text-white transition-all duration-300'>Cancel Appointment</button>
-                 } 
-                 {item.cancelled && !item.isCompleted && <button className='sm:min-w-48 px-2 py-2 border border-red-500 rounded text-red-500'>Appointment Cancelled</button>}
-                {item.isCompleted && <button className='sm:min-w-48 py-2 border border-green-500 rounded text-green-500 '>Completed</button>}
-                  </div>
+  {!item.cancelled && !item.payment && !item.isCompleted && (
+    <button onClick={() => appointmentRazorpay(item._id)} className='text-sm text-stone-500 text-center sm:min-w-48 py-2 border hover:bg-primary hover:text-white transition-all duration-300'>Pay Online</button>
+  )}
+
+  {!item.cancelled && !item.isCompleted && (
+    <button onClick={() => cancelAppointment(item._id)} className='text-sm text-stone-500 text-center sm:min-w-48 py-2 border hover:bg-red-600 hover:text-white transition-all duration-300'>Cancel Appointment</button>
+  )}
+
+  {item.cancelled && !item.isCompleted && (
+    <button className='sm:min-w-48 px-2 py-2 border border-red-500 rounded text-red-500'>Appointment Cancelled</button>
+  )}
+
+  {item.isCompleted && (
+    <div className="flex flex-col gap-2">
+    <button className="sm:min-w-48 py-2 border border-green-500 rounded text-green-500">
+    Completed
+</button>
+
+      {item.prescription?.prescribedAt && (
+        <button onClick={() => openPrescription(item)} className="bg-primary text-white py-2 rounded">
+          View Prescription
+        </button>
+      )}
+
+
+{!item.rating?.createdAt ? (
+    <button
+        onClick={() => openRating(item)}
+        className="sm:min-w-48 py-2 bg-yellow-500 text-white rounded"
+    >
+        ⭐ Rate Doctor
+    </button>
+) : (
+    <div className="sm:min-w-48 py-2 border border-yellow-500 rounded text-yellow-500 text-center">
+        ⭐ {item.rating.stars}/5 Rated
+    </div>
+)}
+    </div>
+  )}
+</div>
+
             
 
           </div>
@@ -343,6 +424,21 @@ return (
         </div>
       )}
     </div>
+    {showPrescription && selectedAppointment && (
+    <PatientPrescriptionModal
+        appointment={selectedAppointment}
+        onClose={() => setShowPrescription(false)}
+    />
+)}
+
+
+{showRating && selectedAppointment && (
+<RatingModal
+    appointment={selectedAppointment}
+    getUserAppointments={getUserAppointments}
+    onClose={() => setShowRating(false)}
+/>
+)}
   </div>
 );
 }

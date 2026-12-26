@@ -17,7 +17,6 @@ const updateProfile = async ()=>{
     const updateData = {
       address: profileData.address,
       fees: profileData.fees,
-      available: profileData.available
     }
 
     const { data } = await axios.post(backendurl + '/api/doctor/update-profile',updateData, {headers:{dToken}})
@@ -78,9 +77,7 @@ useEffect(()=>{
             </p>
           </div>
 
-          <div className='flex gap-1 pt-2'>
-            <input onChange={()=> isEdit && setProfileData(prev => ({...prev, available: !prev.available}))} checked={profileData.available} type='checkbox' name='' />      
-            <label htmlFor=''>Available</label>    </div>
+    
             {
               isEdit ? 
               <button onClick={updateProfile} className='px-4 py-1 w-auto border border-primary text-sm rounded-full mt-5 hover:bg-primary hover:text-white transition-all'>Save</button> :

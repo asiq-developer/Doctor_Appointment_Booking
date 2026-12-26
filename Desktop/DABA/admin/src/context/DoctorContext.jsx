@@ -58,24 +58,19 @@ if(data.success){
 
 }
 
-const cancelAppointment = async (appointmentId) =>{
+const formatDate = (slotDate) => {
+  if (!slotDate) return ''
+  const [day, month, year] = slotDate.split('_').map(Number)
 
-    try{
-        const { data } = await axios.post(backendurl+ '/api/doctor/cancel-appointment',{appointmentId},{headers:{dToken}})
-if(data.success){
-    toast.success(data.message)
-    getAppointments()
-}else{
-    toast.error(error.message)
+  return new Date(year, month - 1, day).toLocaleDateString('en-GB', {
+    day: '2-digit',
+    month: 'long',
+    year: 'numeric'
+  })
 }
-      }catch(error){
 
-        console.log(error)
-        toast.error(error.message);
-        
-    }
 
-}
+
 
 const getDashData = async()=>{
     try{
@@ -96,6 +91,25 @@ const getDashData = async()=>{
     }
 }
 
+const updateAppointmentStatus = async (appointmentId, status) => {
+  try {
+    const { data } = await axios.post(
+      backendurl + "/api/doctor/update-status",
+      { appointmentId, status },
+      { headers: { dtoken } }
+    );
+
+    if (data.success) {
+      toast.success(data.message);
+      getAppointments();
+    } else {
+      toast.error(data.message);
+    }
+  } catch (error) {
+    toast.error(error.message);
+  }
+};
+
 const getProfileData = async()=>{
     try{
 
@@ -113,13 +127,59 @@ if(data.success){
     }
 
 }
+const acceptAppointment = async (appointmentId) => {
+  try {
+    const { data } = await axios.post(
+      backendurl + "/api/doctor/accept-appointment",
+      { appointmentId },
+      { headers: { dtoken: dToken } }
+    );
+
+    if (data.success) {
+      toast.success(data.message);
+      getAppointments();
+    } else {
+      toast.error(data.message);
+    }
+  } catch (error) {
+    console.log(error);
+    toast.error(error.message);
+  }
+};
+
+const cancelAppointment = async (appointmentId, reason) => {
+  try {
+    const { data } = await axios.post(
+      backendurl + "/api/doctor/cancel-appointment",
+      {
+        appointmentId,
+        reason,
+      },
+      {
+        headers: { dtoken: dToken },
+      }
+    );
+
+    if (data.success) {
+      toast.success(data.message);
+      getAppointments();
+    } else {
+      toast.error(data.message);
+    }
+  } catch (error) {
+    console.log(error);
+    toast.error(error.message);
+  }
+};
 
     const value = {
         dToken , setDToken,backendurl,
         appointments,setAppointments,
         getAppointments,completeAppointment,
-        cancelAppointment, dashData, setDashData, getDashData,
-        profileData, setProfileData, getProfileData
+         dashData, setDashData, getDashData,
+        profileData, setProfileData, getProfileData,
+        formatDate, updateAppointmentStatus, acceptAppointment ,
+        cancelAppointment
 
 
 
